@@ -1,0 +1,120 @@
+#!/bin/bash
+#SBATCH --qos=<qos>
+#SBATCH --partition=<partition>
+#SBATCH --account=<account>
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=2
+#SBATCH --mem=24GB
+#SBATCH --gres=gpu:rtxa6000:1
+#SBATCH --time=2:00:00
+#SBATCH --output="slurm_output/slurm-%A_%x.out"
+
+
+### CUDA OPTION
+##SBATCH --qos=<qos>
+##SBATCH --partition=<partition>
+##SBATCH --account=<account>
+
+##SBATCH --qos=<qos>
+##SBATCH --partition=<partition>
+##SBATCH --account=<account>
+
+###################### COLLECT USER INPUTS #########################
+model_type="$1"
+model_name="${2:-*}"
+data_name="$3"
+data_type="${4:-val}"        # Corrected default assignment
+data_k="${5:-0}"
+sft_index="${6:-100}"
+dpo_index="${7:-0}"
+kto_index="${8:-0}"
+k_shot="${9:-0}"
+skip_inference="${10:-0}"
+batch_size="${11:-6}"
+###################### VALIDATE INPUTS #########################
+required_vars=("model_type" "data_name")
+
+# Loop through each variable to check if it's empty
+for var in "${required_vars[@]}"; do
+    if [[ -z "${!var}" ]]; then
+        echo "Error: '$var' is required but not provided. Exiting code."
+        exit 1
+    fi
+done
+
+###################### SET MODEL NAME #########################
+if [[ "$kto_index" != 0 && "$dpo_index" != 0 ]]; then
+    echo "Error: Only one of 'kto_index' or 'dpo_index' should be specified, not both."
+    exit 1
+fi
+
+if [[ "${skip_inference}" != 0 ]]; then
+    skip_inference="--skip_inference"
+else
+    skip_inference=""
+fi
+
+if [[ "$model_name" == *"style"* ]]; then
+    task="judge"
+else
+    task="cls"
+fi
+
+echo "SCRIPT INPUT PARAMETERS:
+        task:            $task
+        model_type:      $model_type
+        model_name:      ${model_name}
+        data_name:       $data_name
+        data_type:       ${data_type}
+        data_k:          ${data_k}
+        sft_index:       ${sft_index}
+        dpo_index:       ${dpo_index}
+        k_shot:          ${k_shot}
+        skip_inference:  ${skip_inference}
+        batch_size:      ${batch_size}"
+
+################################################################
+
+# The k-value of the trained mdoels 
+model_shots=("16" "32" "64" "128" "256")  # 128
+
+if [[ "$data_k" != 0 ]]; then
+    model_shots=("$data_k")
+fi
+
+source ~/.bashrc
+conda activate smarter
+
+CUDA_VISIBLE_DEVICES=0,1
+
+export HF_HOME="${HF_HOME:-$HOME/.cache/huggingface}"
+cd "$PROJECT_ROOT"
+
+python -c "import torch; print(torch.cuda.is_available())"
+
+for model_shot in "${model_shots[@]}"; do
+    # If the model name is not provided
+    if [[ -z "$model_name" || "$model_name" == "*"  || "$model_name" == "-" ]]; then
+        if [[ "$dpo_index" != 0 ]]; then
+            model_name="${data_name}_train_${model_shot}shot_sft-${sft_index}_dpo-${dpo_index}"
+        elif [[ "$kto_index" != 0 ]]; then
+            model_name="${data_name}_train_${model_shot}shot_sft-${sft_index}_kto-${kto_index}"
+        else
+            model_name="${data_name}_train_${model_shot}shot_sft-${sft_index}"
+        fi
+    fi 
+
+    echo "model being evaluated: ${model_name}"
+
+    python -m Code.analysis.run_cls_evaluation \
+    --model_path "$PROJECT_ROOT/Model/checkpoints/${task}/${model_type}" \
+    --model_name  "${model_name}" \
+    --data_path "$PROJECT_ROOT/Data/testing" \
+    --data_file "${data_name}_${data_type}.csv" \
+    --batch_size "${batch_size}" \
+    --k_shot "${k_shot}" \
+    --choose_random_answer \
+    --save_prediction_file ## Uncomment enable saving the prediction file
+done
+conda deactivate

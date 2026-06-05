@@ -1,0 +1,21 @@
+#!/bin/bash
+#SBATCH --qos=<qos>
+#SBATCH --partition=<partition>
+#SBATCH --account=<account>
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=2
+#SBATCH --mem=32GB
+#SBATCH --gres=gpu:rtxa6000:1
+#SBATCH --time=1:00:00
+#SBATCH --output="slurm_output/slurm-%A_%x.out"
+
+source ~/.bashrc
+conda activate smarter
+
+export HF_HOME="${HF_HOME:-$HOME/.cache/huggingface}"
+cd "$PROJECT_ROOT"
+
+python -m Code.trainer.style_cls_trainer \
+--data_file hatexplain_orig_train_128_output.csv \
+--num_epochs 4

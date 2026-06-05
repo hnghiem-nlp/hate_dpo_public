@@ -1,0 +1,64 @@
+#!/bin/bash
+#SBATCH --qos=<qos>
+#SBATCH --partition=<partition>
+#SBATCH --account=<account>
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=2
+#SBATCH --mem=24GB
+#SBATCH --gres=gpu:rtxa6000:1
+#SBATCH --time=2:00:00
+#SBATCH --output="slurm_output/slurm-%A_%x.out"
+
+# This module run inference to obtain judge's evaluation of 2 EXP_A and EXP_B
+source ~/.bashrc
+conda activate smarter
+
+export HF_HOME="${HF_HOME:-$HOME/.cache/huggingface}"
+cd "$PROJECT_ROOT"
+
+Get parameters
+data_path="$1"
+data_file="$2"
+model_path="$3"
+model_name="$4"
+batch_size="${5:-12}"  # Set default to 12 if not specified
+config_index="${6:-1}"  # Default to 0
+cls_prompt_type="${7:-"default"}"  # Default to entire block of definitions
+
+# Check if required parameters are provided
+if [[ -z "$data_path" || -z "$data_file" || -z "$model_path" || \
+      -z "$model_name" ]]; then
+    echo "Error: Missing required parameters."
+    echo "Usage: $0 <data_path> <data_file> <model_path> <model_name> \
+        [<batch_size>] [<config_index>] [<cls_prompt_type>] "
+    exit 1
+fi
+
+# # Test parameters
+# data_path="$PROJECT_ROOT/Output/cls/llama-3.1-8b-instruct_hatecot-train_n-sample-50_lora-0_sft-100"
+# data_file="hatecot-val_n-200_cls-all_gen-config-1.csv"
+# model_path="$MODELS_DIR/meta-llama"
+# model_name="Meta-Llama-3.1-8B-Instruct"
+# batch_size=12
+# config_index=1
+# cls_prompt_type="default"
+##########
+
+save_path='$PROJECT_ROOT/Output/judge'
+
+python -m Code.inference.model_inference \
+--data_path "${data_path}" \
+--data_file "${data_file}" \
+--model_path "${model_path}" \
+--model_name "${model_name}" \
+--user_prompt_id "JUDGE_PROMPT_TEMPLATE" \
+--system_prompt_id "JUDGE_SYSTEM_PROMPT" \
+--new_column_name "judge" \
+--batch_size "$batch_size" \
+--config_index $config_index \
+--save_path "$save_path" \
+--cls_prompt_type "$cls_prompt_type" \
+--output_marker_2 "EVALUATION:"
+
+conda deactivate

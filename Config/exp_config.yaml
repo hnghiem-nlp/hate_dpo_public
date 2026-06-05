@@ -1,0 +1,14 @@
+model: 
+  - gpt-4o-mini
+  - gpt-4.1
+  - gpt-5-chat-latest
+seed: 
+  - 42
+  - 123
+  - 256
+order: 
+  - label
+k_shot: 
+  - 16
+n_sample: 
+  - 0

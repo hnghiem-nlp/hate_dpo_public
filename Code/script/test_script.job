@@ -1,0 +1,25 @@
+#!/bin/bash
+#SBATCH --qos=<qos>
+#SBATCH --partition=<partition>
+#SBATCH --account=<account>
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=1
+#SBATCH --mem=5GB
+#SBATCH --gres=gpu:rtxa6000:1
+#SBATCH --time=1:00:00
+#SBATCH --output="slurm_output/slurm-%A.out"
+
+source ~/.bashrc
+conda activate smarter
+
+export HF_HOME="${HF_HOME:-$HOME/.cache/huggingface}"
+cd "$PROJECT_ROOT"
+
+ls -a 
+echo "Finish running the script"
+# python -m Code.trainer.sft_trainer
+
+conda deactivate
+
+

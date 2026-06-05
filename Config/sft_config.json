@@ -1,0 +1,44 @@
+{
+    "100": {
+        "per_device_train_batch_size": 4,
+        "gradient_accumulation_steps": 4,
+        "learning_rate": 0.0003,
+        "num_train_epochs": 3,
+        "max_seq_length": 768
+    },
+    "110": {
+            "per_device_train_batch_size": 3,
+            "gradient_accumulation_steps": 4,
+            "learning_rate": 0.0003,
+            "num_train_epochs": 5,
+            "max_seq_length": 768
+        },
+    "115": {
+            "per_device_train_batch_size": 4,
+            "gradient_accumulation_steps": 4,
+            "learning_rate": 0.0003,
+            "num_train_epochs": 7,
+            "max_seq_length": 768
+        },
+    "300": {
+        "per_device_train_batch_size": 4,
+        "gradient_accumulation_steps": 4,
+        "learning_rate": 0.0005,
+        "num_train_epochs": 3,
+        "max_seq_length": 768
+    },
+    "200": {
+        "per_device_train_batch_size": 4,
+        "gradient_accumulation_steps": 4,
+        "learning_rate": 5e-05,
+        "num_train_epochs": 3,
+        "max_seq_length": 768
+    },
+    "90": {
+        "per_device_train_batch_size": 4,
+        "gradient_accumulation_steps": 4,
+        "learning_rate": 0.0001,
+        "num_train_epochs": 3,
+        "max_seq_length": 768
+    }
+}

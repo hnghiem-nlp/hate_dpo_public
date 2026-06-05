@@ -1,0 +1,313 @@
+{
+    "1": {
+        "per_device_train_batch_size": 2,
+        "gradient_accumulation_steps": 8,
+        "learning_rate": 1e-06,
+        "num_train_epochs": 1
+    },
+    "2": {
+        "per_device_train_batch_size": 2,
+        "gradient_accumulation_steps": 16,
+        "learning_rate": 1e-06,
+        "num_train_epochs": 1
+    },
+    "3": {
+        "per_device_train_batch_size": 2,
+        "gradient_accumulation_steps": 8,
+        "learning_rate": 1e-05,
+        "num_train_epochs": 1,
+        "warmup_ratio": 0.2,
+        "lr_scheduler_type": "cosine"
+    },
+    "4": {
+        "per_device_train_batch_size": 2,
+        "gradient_accumulation_steps": 8,
+        "learning_rate": 5e-05,
+        "num_train_epochs": 1,
+        "warmup_ratio": 0.2,
+        "lr_scheduler_type": "cosine"
+    },
+    "5": {
+        "per_device_train_batch_size": 2,
+        "gradient_accumulation_steps": 8,
+        "learning_rate": 7e-05,
+        "num_train_epochs": 1,
+        "warmup_ratio": 0.2,
+        "lr_scheduler_type": "cosine"
+    },
+    "6": {
+        "per_device_train_batch_size": 2,
+        "gradient_accumulation_steps": 8,
+        "learning_rate": 0.0001,
+        "num_train_epochs": 1,
+        "warmup_ratio": 0.2,
+        "lr_scheduler_type": "cosine"
+    },
+    "30": {
+        "per_device_train_batch_size": 2,
+        "gradient_accumulation_steps": 8,
+        "learning_rate": 1e-05,
+        "num_train_epochs": 2,
+        "warmup_ratio": 0.2,
+        "lr_scheduler_type": "cosine"
+    },
+    "40": {
+        "per_device_train_batch_size": 2,
+        "gradient_accumulation_steps": 8,
+        "learning_rate": 5e-05,
+        "num_train_epochs": 2,
+        "warmup_ratio": 0.2,
+        "lr_scheduler_type": "cosine"
+    },
+    "50": {
+        "per_device_train_batch_size": 2,
+        "gradient_accumulation_steps": 8,
+        "learning_rate": 7e-05,
+        "num_train_epochs": 2,
+        "warmup_ratio": 0.2,
+        "lr_scheduler_type": "cosine"
+    },
+    "60": {
+        "per_device_train_batch_size": 2,
+        "gradient_accumulation_steps": 8,
+        "learning_rate": 0.0001,
+        "num_train_epochs": 2,
+        "warmup_ratio": 0.2,
+        "lr_scheduler_type": "cosine"
+    },
+    "9": {
+            "per_device_train_batch_size": 2,
+            "gradient_accumulation_steps": 8,
+            "learning_rate": 1e-07,
+            "num_train_epochs": 1, 
+            "warmup_ratio": 0.2,
+            "lr_scheduler_type": "cosine"
+        },
+    "90": {
+        "per_device_train_batch_size": 2,
+        "gradient_accumulation_steps": 8,
+        "learning_rate": 1e-07,
+        "num_train_epochs": 3
+    },
+    "100": {
+        "per_device_train_batch_size": 2,
+        "gradient_accumulation_steps": 8,
+        "learning_rate": 1e-06,
+        "num_train_epochs": 3
+    },
+    "101": {
+        "per_device_train_batch_size": 2,
+        "gradient_accumulation_steps": 8,
+        "learning_rate": 1e-06,
+        "num_train_epochs": 3,
+        "beta": 0.5
+    },
+    "102": {
+        "per_device_train_batch_size": 2,
+        "gradient_accumulation_steps": 8,
+        "learning_rate": 1e-06,
+        "num_train_epochs": 3,
+        "beta": 0.7
+    },
+    "103": {
+        "per_device_train_batch_size": 2,
+        "gradient_accumulation_steps": 8,
+        "learning_rate": 1e-06,
+        "num_train_epochs": 3,
+        "beta": 0.9
+    },
+    "105": {
+        "per_device_train_batch_size": 2,
+        "gradient_accumulation_steps": 8,
+        "learning_rate": 5e-07,
+        "num_train_epochs": 3
+    },
+    "110": {
+        "per_device_train_batch_size": 2,
+        "gradient_accumulation_steps": 8,
+        "learning_rate": 5e-06,
+        "num_train_epochs": 3
+    },
+    "111": {
+        "per_device_train_batch_size": 2,
+        "gradient_accumulation_steps": 8,
+        "learning_rate": 5e-06,
+        "num_train_epochs": 3,
+        "beta": 0.5
+    },
+    "112": {
+        "per_device_train_batch_size": 2,
+        "gradient_accumulation_steps": 8,
+        "learning_rate": 5e-06,
+        "num_train_epochs": 3,
+        "beta": 0.7
+    },
+    "113": {
+        "per_device_train_batch_size": 2,
+        "gradient_accumulation_steps": 8,
+        "learning_rate": 5e-06,
+        "num_train_epochs": 3,
+        "beta": 0.9
+    },
+    "115": {
+        "per_device_train_batch_size": 2,
+        "gradient_accumulation_steps": 8,
+        "learning_rate": 1e-05,
+        "num_train_epochs": 3
+    },
+    "117": {
+        "per_device_train_batch_size": 2,
+        "gradient_accumulation_steps": 8,
+        "learning_rate": 2e-05,
+        "num_train_epochs": 3
+    },
+    "120": {
+        "per_device_train_batch_size": 2,
+        "gradient_accumulation_steps": 8,
+        "learning_rate": 5e-05,
+        "num_train_epochs": 3
+    },
+    "121": {
+        "per_device_train_batch_size": 2,
+        "gradient_accumulation_steps": 8,
+        "learning_rate": 5e-05,
+        "num_train_epochs": 3,
+        "beta": 0.5
+    },
+    "122": {
+        "per_device_train_batch_size": 2,
+        "gradient_accumulation_steps": 8,
+        "learning_rate": 5e-05,
+        "num_train_epochs": 3,
+        "beta": 0.7
+    },
+    "123": {
+        "per_device_train_batch_size": 2,
+        "gradient_accumulation_steps": 8,
+        "learning_rate": 5e-05,
+        "num_train_epochs": 3,
+        "beta": 0.9
+    },
+    "125": {
+        "per_device_train_batch_size": 2,
+        "gradient_accumulation_steps": 8,
+        "learning_rate": 7e-05,
+        "num_train_epochs": 3
+    },
+    "130": {
+        "per_device_train_batch_size": 2,
+        "gradient_accumulation_steps": 8,
+        "learning_rate": 0.0001,
+        "num_train_epochs": 3
+    },
+    "190": {
+        "per_device_train_batch_size": 2,
+        "gradient_accumulation_steps": 8,
+        "learning_rate": 1e-07,
+        "num_train_epochs": 4
+    },
+    "200": {
+        "per_device_train_batch_size": 2,
+        "gradient_accumulation_steps": 8,
+        "learning_rate": 1e-06,
+        "num_train_epochs": 4
+    },
+    "210": {
+        "per_device_train_batch_size": 2,
+        "gradient_accumulation_steps": 8,
+        "learning_rate": 5e-06,
+        "num_train_epochs": 4
+    },
+    "215": {
+        "per_device_train_batch_size": 2,
+        "gradient_accumulation_steps": 8,
+        "learning_rate": 1e-05,
+        "num_train_epochs": 4
+    },
+    "220": {
+        "per_device_train_batch_size": 2,
+        "gradient_accumulation_steps": 8,
+        "learning_rate": 5e-05,
+        "num_train_epochs": 4
+    },
+    "225": {
+        "per_device_train_batch_size": 2,
+        "gradient_accumulation_steps": 8,
+        "learning_rate": 7e-05,
+        "num_train_epochs": 4
+    },
+    "230": {
+        "per_device_train_batch_size": 2,
+        "gradient_accumulation_steps": 8,
+        "learning_rate": 0.0001,
+        "num_train_epochs": 4
+    },
+    "290": {
+        "per_device_train_batch_size": 2,
+        "gradient_accumulation_steps": 8,
+        "learning_rate": 1e-07,
+        "num_train_epochs": 5
+    },
+    "300": {
+        "per_device_train_batch_size": 2,
+        "gradient_accumulation_steps": 8,
+        "learning_rate": 1e-06,
+        "num_train_epochs": 5
+    },
+    "310": {
+        "per_device_train_batch_size": 2,
+        "gradient_accumulation_steps": 8,
+        "learning_rate": 5e-06,
+        "num_train_epochs": 5
+    },
+    "315": {
+        "per_device_train_batch_size": 2,
+        "gradient_accumulation_steps": 8,
+        "learning_rate": 1e-05,
+        "num_train_epochs": 5
+    },
+    "320": {
+        "per_device_train_batch_size": 2,
+        "gradient_accumulation_steps": 8,
+        "learning_rate": 5e-05,
+        "num_train_epochs": 5
+    },
+    "325": {
+        "per_device_train_batch_size": 2,
+        "gradient_accumulation_steps": 8,
+        "learning_rate": 7e-05,
+        "num_train_epochs": 5
+    },
+    "330": {
+        "per_device_train_batch_size": 2,
+        "gradient_accumulation_steps": 8,
+        "learning_rate": 0.0001,
+        "num_train_epochs": 5
+    },
+    "520": {
+        "per_device_train_batch_size": 2,
+        "gradient_accumulation_steps": 8,
+        "learning_rate": 5e-05,
+        "num_train_epochs": 7
+    },
+    "720": {
+        "per_device_train_batch_size": 2,
+        "gradient_accumulation_steps": 8,
+        "learning_rate": 5e-05,
+        "num_train_epochs": 9
+    },
+    "1221": {
+        "per_device_train_batch_size": 2,
+        "gradient_accumulation_steps": 8,
+        "learning_rate": 5e-05,
+        "num_train_epochs": 2,
+        "beta": 0.7
+    },
+    "1222": {
+        "per_device_train_batch_size": 2,
+        "gradient_accumulation_steps": 8,
+        "learning_rate": 5e-05,
+        "num_train_epochs": 1,
+        "beta": 0.7
+    }
+}

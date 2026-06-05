@@ -1,0 +1,33 @@
+__pycache__/
+*.pyc
+*.pyo
+.DS_Store
+.vscode/
+.idea/
+
+# Data and model artifacts
+Data/
+Model/
+Output/
+Cache/
+Result/
+
+# Experiment tracking
+wandb/
+
+# Model files
+*.safetensors
+*.bin
+*.pt
+*.ckpt
+
+# Environment
+.env
+*.egg-info/
+
+# SLURM logs
+slurm_output/
+slurm-*.out
+
+# Jupyter
+.ipynb_checkpoints/

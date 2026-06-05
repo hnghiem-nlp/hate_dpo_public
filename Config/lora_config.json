@@ -1,0 +1,26 @@
+{
+    "0": {
+        "r": 64,
+        "target_modules": [
+            "q_proj",
+            "v_proj"
+        ],
+        "lora_alpha": 128,
+        "lora_dropout": 0.05
+    },
+    "1": {
+        "r": 64,
+        "target_modules": "all-linear",
+        "lora_alpha": 128,
+        "lora_dropout": 0.05
+    }, 
+    "10": {
+            "r": 128,
+            "target_modules": [
+                "q_proj",
+                "v_proj"
+            ],
+            "lora_alpha": 128,
+            "lora_dropout": 0.05
+    }
+}

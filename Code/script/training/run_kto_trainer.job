@@ -1,0 +1,43 @@
+#!/bin/bash
+#SBATCH --qos=<qos>
+#SBATCH --partition=<partition>
+#SBATCH --account=<account>
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=2
+#SBATCH --mem=32GB
+#SBATCH --gres=gpu:rtxa6000:1
+#SBATCH --time=10:00:00
+#SBATCH --output="slurm_output/slurm-%A_%x.out"
+
+data_path="$1"
+data_file="$2"
+lora_index="${3:-0}"
+kto_index="${4:-100}"
+n_sample="${5:-0}"
+
+# Check if required parameters are provided
+if [[ -z "$data_path" || -z "$data_file" ]]; then
+    echo "Error: Missing required parameters."
+    echo "Usage: $0 <data_path> <data_file>  \
+        [<lora_index>] [<kto_index>] [<n_sample>] "
+    exit 1
+fi
+
+source ~/.bashrc
+conda activate smarter
+
+export HF_HOME="${HF_HOME:-$HOME/.cache/huggingface}"
+cd "$PROJECT_ROOT"
+
+python -m Code.trainer.kto_trainer \
+--data_path $data_path \
+--data_file $data_file \
+--lora_index $lora_index \
+--kto_index $kto_index \
+--n_sample $n_sample
+
+
+conda deactivate
+
+

@@ -1,0 +1,63 @@
+#!/bin/bash
+#SBATCH --qos=<qos>
+#SBATCH --partition=<partition>
+#SBATCH --account=<account>
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=2
+#SBATCH --mem=24GB
+#SBATCH --time=3:00:00
+#SBATCH --output="slurm_output/slurm-%A.out"
+
+### SCRIPT TO PERFORM K-SHOT INFERENCE FOR API MODELS ### 
+
+source ~/.bashrc
+conda activate smarter
+
+# Check for required environment variables
+if [ -z "$OPENAI_API_KEY" ]; then
+    echo "ERROR: OPENAI_API_KEY environment variable is not set. Please set it before running this script."
+    exit 1
+fi
+
+if [ -z "$PYTHONPATH" ]; then
+    echo "ERROR: PYTHONPATH environment variable is not set. Please set it before running this script."
+    exit 1
+fi
+
+# Set PYTHONPATH if not already set to the project root
+export PYTHONPATH="${PYTHONPATH}"
+
+# Go to project root
+cd "$PYTHONPATH"
+
+# Parse command-line arguments
+# Usage: sbatch run_api_inference.job <domain> <order> <k_shot> <n_sample> <seed> <model_name>
+DOMAIN=${1:-"hatexplain"}
+ORDER=${2:-"label"}
+K_SHOT=${3:-8}
+N_SAMPLE=${4:-20}
+SEED=${5:-42}
+MODEL_NAME=${6:-"gpt-4o-mini"}
+
+# Validate required arguments
+if [ -z "$DOMAIN" ]; then
+    echo "ERROR: Domain argument is required. Usage: sbatch run_api_inference.job <domain> <order> <k_shot> <n_sample> <seed> <model_name>"
+    exit 1
+fi
+
+# Run k-shot inference command
+python Code/inference/kshot_inference.py \
+--domain "$DOMAIN" \
+--data_dir "Data/testing" \
+--def_path "Data/training" \
+--def_file "definition_config.json" \
+--order "$ORDER" \
+--k_shot "$K_SHOT" \
+--n_sample "$N_SAMPLE" \
+--seed "$SEED" \
+--batch_size 8 \
+--model_name "$MODEL_NAME" \
+--save_path "Result/kshot"
+
+conda deactivate

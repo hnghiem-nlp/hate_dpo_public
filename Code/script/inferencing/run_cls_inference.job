@@ -1,0 +1,29 @@
+#!/bin/bash
+#SBATCH --qos=<qos>
+#SBATCH --partition=<partition>
+#SBATCH --account=<account>
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=2
+#SBATCH --mem=24GB
+#SBATCH --gres=gpu:rtxa6000:1
+#SBATCH --time=1:00:00
+#SBATCH --output="slurm_output/slurm-%A.out"
+
+source ~/.bashrc
+conda activate smarter
+
+export HF_HOME="${HF_HOME:-$HOME/.cache/huggingface}"
+cd "$PROJECT_ROOT"
+
+cls_prompt_type="negative"
+
+python -m Code.inference.model_inference \
+--data_file hatecot_train.csv \
+--model_path "$PROJECT_ROOT/Model/checkpoints/cls/llama-3.1-8b-instruct" \
+--model_name "hatecot-train_n-sample-5000_lora-0_sft-100" \
+--n_sample 200 \
+--output_marker_2 "EXPLANATION:" \
+--cls_prompt_type $cls_prompt_type
+
+conda deactivate

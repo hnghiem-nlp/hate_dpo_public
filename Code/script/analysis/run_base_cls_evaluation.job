@@ -1,0 +1,82 @@
+#!/bin/bash
+#SBATCH --qos=<qos>
+#SBATCH --partition=<partition>
+#SBATCH --account=<account>
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=2
+#SBATCH --mem=24GB
+#SBATCH --gres=gpu:rtxa6000:1
+#SBATCH --time=2:00:00
+#SBATCH --output="slurm_output/slurm-%A_%x.out"
+
+## SBATCH --qos=<qos>
+## SBATCH --partition=<partition>
+## SBATCH --account=<account>
+
+## SCRIPT TO EVLAUATE THE BASELINE CLASSIFICATION MODELS *WITHOUT* ANY EXPLANATIONS
+
+###################### COLLECT USER INPUTS #########################
+model_type="$1"
+model_name="${2:-*}"
+data_name="$3"
+data_type="${4:-val}"        # Corrected default assignment
+k_shot="${5:-0}"             # Number of K shot to extract from data
+label_temp_name="${6:-label}"
+user_prompt_id="${7:-BASE_CLS_PROMPT_TEMPLATE}"
+batch_size="${8:-6}"
+
+# if data_name not in modelname
+if [[ $model_name != *"${data_name}"* ]]; then
+    echo "##################################################"
+    echo "WARNING ! Evaluating data_name is NOT in model_name"
+    echo "##################################################"
+fi
+
+###################### VALIDATE INPUTS #########################
+required_vars=("model_type" "data_name")
+
+# Loop through each variable to check if it's empty
+for var in "${required_vars[@]}"; do
+    if [[ -z "${!var}" ]]; then
+        echo "Error: '$var' is required but not provided. Exiting code."
+        exit 1
+    fi
+done
+
+###################### SET MODEL NAME #########################
+echo "SCRIPT INPUT PARAMETERS:
+        model_type:      $model_type
+        model_name:      ${model_name}
+        data_name:       ${data_name}
+        data_type:       ${data_type}
+        k_shot:          ${k_shot}
+        label_temp_name: ${label_temp_name}
+        user_prompt_id:  ${user_prompt_id}
+        batch_size:      ${batch_size}"
+
+################################################################
+source ~/.bashrc
+conda activate smarter
+
+export HF_HOME="${HF_HOME:-$HOME/.cache/huggingface}"
+cd "$PROJECT_ROOT"
+
+echo "model being evaluated: ${model_name}"
+
+python -m Code.analysis.run_cls_evaluation \
+--model_path "$PROJECT_ROOT/Model/checkpoints/cls/${model_type}" \
+--model_name  "${model_name}" \
+--data_path "$PROJECT_ROOT/Data/testing" \
+--data_file "${data_name}_${data_type}.csv" \
+--batch_size "${batch_size}" \
+--k_shot "${k_shot}" \
+--label_temp_name "${label_temp_name}" \
+--user_prompt_id "${user_prompt_id}" \
+--output_marker "### Response:" \
+--output_marker_2 "LABEL:" \
+--choose_random_answer \
+--save_prediction_file ## Uncomment enable saving the prediction file
+
+
+conda deactivate

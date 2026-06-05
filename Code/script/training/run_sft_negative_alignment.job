@@ -1,0 +1,141 @@
+#!/bin/bash
+#SBATCH --qos=<qos>
+#SBATCH --partition=<partition>
+#SBATCH --account=<account>
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=2
+#SBATCH --mem=32GB
+#SBATCH --gres=gpu:rtxa6000:1
+#SBATCH --time=10:00:00
+#SBATCH --output="slurm_output/slurm-%A_%x.out"
+
+## SBATCH --qos=<qos>
+## SBATCH --partition=<partition>
+## SBATCH --account=<account>
+
+# This module run inference to obtain the SFT and then negative alingment
+source ~/.bashrc
+conda activate smarter
+
+export HF_HOME="${HF_HOME:-$HOME/.cache/huggingface}"
+cd "$PROJECT_ROOT"
+
+data_path="$1"
+data_file="$2"
+model_path="$3"
+model_name="$4"
+k_shot="${5:-128}"
+k_neg="${6:-0}"
+n_neg="${7:-0}"
+sft_index="${8:-100}"
+dpo_index="${9:-0}"
+kto_index="${10:-0}"
+lora_index="${11:-""}" # !! SHOULD DEFAULT TO NONE
+delete_temp_files="${12:-""}"
+batch_size="${13:-$(if [[ "$model_name" =~ [Tt]5 ]]; then echo 3; else echo 4; fi)}"
+
+
+# Change sleeptime appropriately
+if [ "$k_shot" -ge 200 ]; then
+    sleep_time=3000
+elif [ "$k_shot" -ge 100 ]; then
+    sleep_time=1800
+elif [ "$k_shot" -ge 50 ]; then
+    sleep_time=3000
+elif [ "$k_shot" -ge 10 ]; then
+    sleep_time=1200
+else
+    sleep_time=0
+fi
+
+
+# Check if required parameters are provided
+if [[ -z "$data_path" || -z "$data_file" || -z "$model_path" || \
+      -z "$model_name" ]]; then
+    echo "Error: Missing required parameters."
+    echo "Usage: $0 <data_path> <data_file> <model_path> <model_name> \
+        [<k_shot>]  [<sft_index>] [<dpo_index>] [<kto_index>] [<batch_size>] "
+    exit 1
+fi
+
+# Initialize flag for first task
+is_first_task=true
+
+# Set tasks based on model_name
+if [[ "$model_name" =~ [Tt]5 ]]; then
+    tasks=("dpo")
+else
+    tasks=("dpo" "kto")
+fi
+
+# Remove tasks with an index of 0
+if [ "$dpo_index" -eq "0" ]; then
+    tasks=("${tasks[@]/dpo}")
+    tasks=("${tasks[@]}")
+    echo "DPO index is 0, removing DPO from tasks"
+fi
+if [ "$kto_index" -eq "0" ]; then
+    tasks=(${tasks[@]/kto})
+    tasks=("${tasks[@]}")
+    echo "KTO index is 0, removing KTO from tasks"
+fi
+
+# If there are no tasks, exit
+if [ ${#tasks[@]} -eq 0 ]; then
+    echo "----- No tasks to run. Exiting. -----"
+    exit 0
+fi
+
+# Loop through the two tasks: KTO and DPO 
+for i in "${!tasks[@]}"; do
+    task="${tasks[i]}"
+    # if task not dpo or kto, skip 
+    if [ "$task" != "dpo" ] && [ "$task" != "kto" ]; then
+        continue
+    fi
+
+    echo "----- START TASK ${i} for TASK ${task} -----"
+    # Set task_index based on the current task
+    if [ "$task" = "dpo" ]; then
+        task_index="$dpo_index"
+    elif [ "$task" = "kto" ]; then
+        task_index="$kto_index"
+    fi
+
+    # Run the Python script
+    seed=234 # main seed 123, alternative seed 234
+    python -m Code.trainer.run_sft_negative_alignment \
+        --data_path "${data_path}" \
+        --data_file "${data_file}" \
+        --model_path "${model_path}" \
+        --model_name "${model_name}" \
+        --k_shot "${k_shot}" \
+        --k_neg "${k_neg}" \
+        --n_neg "${n_neg}" \
+        --batch_size "${batch_size}" \
+        --lora_index "${lora_index}" \
+        --sft_index "${sft_index}" \
+        --task "${task}" \
+        --"${task}_index" "${task_index}" \
+        --seed "${seed}" \
+        $delete_temp_files
+
+    # Check if it’s the last k_shot in the array
+    echo "----- Checking if last task: $((i + 1)) equals ${#tasks[@]} -----"
+    if [ $((i + 1)) -eq ${#tasks[@]} ]; then
+        echo "----- COMPLETE THE LAST TASK IN RUN_SFT_NEGATIVE_ALIGNMENT.JOB -----"
+        exit 0
+    fi
+    
+    # If this is the first task, wait for 3600 seconds (1 hour)
+    if [ "$is_first_task" = true ]; then
+        sleep $sleep_time
+        # After waiting, set the flag to false so it won't wait again
+        is_first_task=false
+    fi
+done
+
+echo "----- COMPLETE RUN_SFT_NEGATIVE_ALIGNMENT.JOB -----"
+
+conda deactivate

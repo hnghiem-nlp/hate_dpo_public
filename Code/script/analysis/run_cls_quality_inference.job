@@ -1,0 +1,90 @@
+#!/bin/bash
+#SBATCH --qos=<qos>
+#SBATCH --partition=<partition>
+#SBATCH --account=<account>
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=2
+#SBATCH --mem=24GB
+#SBATCH --gres=gpu:rtxa6000:1
+#SBATCH --time=2:00:00
+#SBATCH --output="slurm_output/slurm-%A_%x.out"
+
+
+# FUNCTION: RUN THE INFERENCE OF SPEICIED MODEL ON THE [TRAIN] SET TO OBTAIN EXPLANATIONS
+# FOR STYLISTIC IMPROVEMENT  TRAINING (JUDGE/ DPO / PREFERENCE). 
+
+
+###################### COLLECT USER INPUTS #########################
+model_type="$1"
+model_name="${2:-*}"
+data_name="$3"
+data_type="${4:-val}"        
+k_shot="${5:-256}"
+task="${6:-}" # cls or judge
+skip_inference="${7:-0}"
+batch_size="${8:-6}"
+config_index="${9:-2}" #default to 1
+###################### VALIDATE INPUTS #########################
+required_vars=("model_type" "data_name")
+
+# Loop through each variable to check if it's empty
+for var in "${required_vars[@]}"; do
+    if [[ -z "${!var}" ]]; then
+        echo "Error: '$var' is required but not provided. Exiting code."
+        exit 1
+    fi
+done
+
+###################### SET MODEL NAME #########################
+if [[ "${skip_inference}" != 0 ]]; then
+    skip_inference="--skip_inference"
+else
+    skip_inference=""
+fi
+
+# if task is not provided, or if task is an empty string
+if [[ -z "${task}" ]]; then
+    if [[ $model_name == *"style"* ]]; then
+        task="judge"
+    else
+        task="cls"
+    fi
+    echo "Task is not provided. Defaulting to $task"
+fi
+
+echo "SCRIPT INPUT PARAMETERS:
+        task:            $task
+        model_type:      $model_type
+        model_name:      ${model_name}
+        data_name:       $data_name
+        data_type:       ${data_type:-val}
+        k_shot:          ${k_shot:-0}
+        skip_inference:  ${skip_inference:-}
+        batch_size:      ${batch_size:-6}"
+
+################################################################
+source ~/.bashrc
+conda activate smarter
+
+export HF_HOME="${HF_HOME:-$HOME/.cache/huggingface}"
+cd "$PROJECT_ROOT"
+
+
+echo "Model being evaluated: ${model_name}"
+
+# Obtain the explanations for the specified model
+
+python -m Code.analysis.run_cls_evaluation \
+--model_path "$PROJECT_ROOT/Model/checkpoints/${task}/${model_type}" \
+--model_name  "${model_name}" \
+--data_path "$PROJECT_ROOT/Data/testing" \
+--data_file "${data_name}_${data_type}.csv" \
+--batch_size "${batch_size}" \
+--k_shot "${k_shot}" \
+--cls_prompt_type positive \
+--config_index "${config_index}" \
+--save_prediction_file ## Uncomment enable saving the prediction file
+# --choose_random_answer \ # don't use this flag 
+
+conda deactivate

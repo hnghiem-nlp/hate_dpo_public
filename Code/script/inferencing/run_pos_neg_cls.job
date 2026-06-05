@@ -1,0 +1,53 @@
+#!/bin/bash
+#SBATCH --qos=<qos>
+#SBATCH --partition=<partition>
+#SBATCH --account=<account>
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=2
+#SBATCH --mem=24GB
+#SBATCH --gres=gpu:rtxa6000:1
+#SBATCH --time=1:00:00
+#SBATCH --output="slurm_output/slurm-%A_%x.out"
+
+# RUN THE INFERENCE TO OBTAIN THE EXPLANATIONS FROM THE CLS MODELS FOR POSITIVE AND NEGATIVE PROMPTS
+source ~/.bashrc
+conda activate smarter
+
+export HF_HOME="${HF_HOME:-$HOME/.cache/huggingface}"
+cd "$PROJECT_ROOT"
+
+# Get parameters
+cls_prompt_type="$1"
+model_path="$2"
+model_name="$3"
+batch_size="${4:-12}"  # Set default to 12 if not specified
+data_path="${5:-"$PROJECT_ROOT/Data/training"}"
+data_file="${6:-"hatecot_val_1.csv"}"  # Default to "hatecot_val.csv" if not specified
+n_sample="${7:-200}"  # Default to 200 if not specified
+config_index="${8:-1}"  # Default to 0 if not specified
+
+# Check if required parameters are provided
+if [[ -z "$cls_prompt_type" || -z "$model_path" || -z "$model_name" ]]; then
+    echo "Error: Missing required parameters."
+    echo "Usage: $0 <cls_prompt_type> <model_path> <model_name> \
+        [<batch_size>] [<data_path>] [<data_file>] [<n_sample>] [<config_index>] "
+    exit 1
+fi
+
+save_path='$PROJECT_ROOT/Output/cls'
+
+python -m Code.inference.model_inference \
+--data_path "$data_path" \
+--data_file "$data_file" \
+--model_path "${model_path}" \
+--model_name "${model_name}" \
+--n_sample $n_sample \
+--output_marker_2 "EXPLANATION:" \
+--cls_prompt_type "$cls_prompt_type" \
+--new_column_name "$cls_prompt_type" \
+--config_index $config_index \
+--batch_size "$batch_size" \
+--save_path "$save_path"
+
+conda deactivate

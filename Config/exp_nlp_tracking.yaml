@@ -1,0 +1,27 @@
+# Experiment configuration for NLP tracking
+hatexplain: 
+  result_path: "Output/cls/hatexplain"
+  t5:
+    dpo: "cot-t5-3b_256shot_sft-100_dpo-230_hatexplain_test.csv"
+    xstyle: "cot-t5-3blatent_hate_style_train_128_meta_refine_sft_0shot_sft-100_dpo-220_hatexplain_test.csv"
+  llama:
+    dpo: "llama-3.1-8b-instruct_256shot_sft-100_dpo-115_hatexplain_test.csv"
+    xstyle: "llama-3.1-8b-instructhatexplain_style_train_128_google_refine_sft_0shot_sft-100_dpo-115_hatexplain_test.csv"
+
+latent_hate:
+  result_path: "Output/cls/latent_hate"
+  t5:
+    dpo: "cot-t5-3b_256shot_sft-100_dpo-130_latent_hate_test.csv"
+    xstyle: "cot-t5-3blatent_hate_style_train_128_meta_refine_sft_0shot_sft-100_dpo-220_latent_hate_test.csv"
+  llama:
+    dpo: "llama-3.1-8b-instruct_128shot_sft-100_dpo-130_latent_hate_test.csv"
+    xstyle: llama-3.1-8b-instructlatent_hate_style_train_128_google_refine_sft_0shot_sft-100_dpo-115_latent_hate_test.csv
+
+implicit_hate: 
+  result_path: "Output/cls/implicit_hate"
+  t5:
+    dpo: "cot-t5-3b_256shot_sft-100_dpo-4_implicit_hate_test.csv"
+    xstyle: "cot-t5-3bimplicit_hate_style_train_128_meta_refine_sft_0shot_sft-100_dpo-6_implicit_hate_test.csv"
+  llama:
+    dpo: "llama-3.1-8b-instruct_256shot_sft-100_dpo-4_implicit_hate_test.csv"
+    xstyle: "llama-3.1-8b-instructimplicit_hate_style_train_128_google_refine_sft_0shot_sft-100_dpo-6_implicit_hate_test.csv"

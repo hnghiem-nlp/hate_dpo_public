@@ -1,0 +1,61 @@
+#!/bin/bash
+#SBATCH --qos=<qos>
+#SBATCH --partition=<partition>
+#SBATCH --account=<account>
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=2
+#SBATCH --mem=24GB
+#SBATCH --gres=gpu:rtxa6000:1
+#SBATCH --time=2:00:00
+#SBATCH --output="slurm_output/slurm-%A.out"
+
+## RUN THE INFERENCE CONDITIONAL ON THE TRUE LABEL FOR STYLE JUDGING TASK (PART II)
+model_dir="$PROJECT_ROOT/Model/checkpoints/cls"
+data_path="$PROJECT_ROOT/Data/testing"
+save_path="$PROJECT_ROOT/Data/judge"
+
+model_type="${1}"
+model_name="${2}"
+data_file="${3}"
+k_shot="${4}"
+
+# Check if required parameters are provided
+if [[ -z "$model_type" || -z "$model_name" || -z "$data_file" || \
+      -z "$k_shot" ]]; then
+    echo "Error: Missing required parameters."
+    echo "Usage: $0 <model_type> <model_name> <data_file> <k_shot>"
+    exit 1
+fi
+
+model_path="${model_dir}/${model_type}"
+save_filename="${model_name}_${data_file}_k${k_shot}"
+
+echo "SCRIPT INPUT PARAMETERS:
+        model_type:      ${model_type}
+        model_name:      ${model_name}
+        data_file:       ${data_file}.csv
+        k_shot:          ${k_shot}"
+
+################################################################################################
+source ~/.bashrc
+conda activate smarter
+
+export HF_HOME="${HF_HOME:-$HOME/.cache/huggingface}"
+cd "$PROJECT_ROOT"
+
+# Generate explanation based on the given label
+cls_prompt_type="positive"
+
+python -m Code.inference.model_inference \
+--model_path "${model_path}" \
+--model_name "${model_name}" \
+--data_path "${data_path}" \
+--data_file "${data_file}.csv" \
+--k_shot "$k_shot" \
+--output_marker_2 "EXPLANATION:" \
+--cls_prompt_type $cls_prompt_type \
+--save_path "$save_path" \
+--save_filename "$save_filename" \
+
+conda deactivate
